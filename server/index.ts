@@ -82,17 +82,19 @@ app.use((req, res, next) => {
 
   // ALWAYS serve the app on the port specified in the environment variable PORT
   // Other ports are firewalled. Default to 5000 if not specified.
-  // this serves both the API and the client.
-  // It is the only port that is not firewalled.
   const port = parseInt(process.env.PORT || "5000", 10);
+
+  // LOGIC: Use "0.0.0.0" on Render (production), but "127.0.0.1" locally (Windows)
+  const host = process.env.NODE_ENV === "production" ? "0.0.0.0" : "127.0.0.1";
+
   httpServer.listen(
     {
       port,
-      host: "0.0.0.0",
-      reusePort: true,
+      host,
+      // reusePort: true, // Keep this commented out or removed for Windows compatibility
     },
     () => {
       log(`serving on port ${port}`);
-    },
+    }
   );
 })();
